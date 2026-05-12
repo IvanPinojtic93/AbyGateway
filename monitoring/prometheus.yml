@@ -1,0 +1,40 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: gateway
+    static_configs:
+      - targets: ["gateway:8080"]
+      # Debugging gateway locally? Comment the line above and uncomment:
+      # - targets: ["host.docker.internal:5000"]
+
+  - job_name: identity-service
+    static_configs:
+      - targets: ["identity-service:8080"]
+      # Debugging identity-service locally? Comment the line above and uncomment:
+      # - targets: ["host.docker.internal:5101"]
+
+  - job_name: products-service
+    static_configs:
+      - targets: ["products-service:8080"]
+      # Debugging products-service locally? Comment the line above and uncomment:
+      # - targets: ["host.docker.internal:5102"]
+
+  - job_name: cart-service
+    static_configs:
+      - targets: ["cart-service:8080"]
+      # Debugging cart-service locally? Comment the line above and uncomment:
+      # - targets: ["host.docker.internal:5103"]
+
+  - job_name: inventory-service
+    static_configs:
+      - targets: ["inventory-service:8080"]
+      # Debugging inventory-service locally? Comment the line above and uncomment:
+      # - targets: ["host.docker.internal:5104"]
+
+  - job_name: orders-service
+    static_configs:
+      - targets: ["orders-service:8080"]
+      # Debugging orders-service locally? Comment the line above and uncomment:
+      # - targets: ["host.docker.internal:5106"]

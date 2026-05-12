@@ -1,0 +1,615 @@
+﻿{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "name": "Webshop API",
+    "description": "All endpoints for the Webshop microservices system, routed through the API gateway at http://localhost:5000.\n\nAfter calling Login or Register, the `accessToken` is automatically saved to the `authToken` collection variable and used for all authenticated requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "authToken",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.accessToken) {",
+                  "  pm.collectionVariables.set('authToken', json.accessToken);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"Password1!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/identity/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["identity", "login"]
+            }
+          }
+        },
+        {
+          "name": "Register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.accessToken) {",
+                  "  pm.collectionVariables.set('authToken', json.accessToken);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"newuser\",\n  \"password\": \"Password1!\",\n  \"email\": \"newuser@example.com\",\n  \"address\": \"123 Main St\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/identity/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["identity", "register"]
+            }
+          }
+        },
+        {
+          "name": "Get Profile",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{authToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/identity/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["identity", "profile"]
+            }
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{authToken}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"address\": \"456 New St\",\n  \"password\": \"NewPassword1!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/identity/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["identity", "profile"]
+            }
+          }
+        },
+        {
+          "name": "Get Users (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{authToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/identity/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["identity", "users"]
+            }
+          }
+        },
+        {
+          "name": "Delete User (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{authToken}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/identity/users/:username",
+              "host": ["{{baseUrl}}"],
+              "path": ["identity", "users", ":username"],
+              "variable": [{ "key": "username", "value": "alice" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "Get Products",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/products/?page=1&pageSize=12&sortBy=name&sortDesc=false",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", ""],
+              "query": [
+                { "key": "search",   "value": "",      "disabled": true,  "description": "Filter by name substring (case-insensitive)" },
+                { "key": "tags",     "value": "",      "disabled": true,  "description": "Filter by tag (repeat for multiple: tags=electronics&tags=sale)" },
+                { "key": "sortBy",   "value": "name",  "disabled": false, "description": "Sort field: name | price" },
+                { "key": "sortDesc", "value": "false", "disabled": false, "description": "true for descending order" },
+                { "key": "page",     "value": "1",     "disabled": false, "description": "1-based page number" },
+                { "key": "pageSize", "value": "12",    "disabled": false, "description": "Items per page (default 12)" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Products - search by name",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/products/?search=widget&page=1&pageSize=12",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", ""],
+              "query": [
+                { "key": "search",   "value": "widget" },
+                { "key": "page",     "value": "1" },
+                { "key": "pageSize", "value": "12" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Products - filter by tags",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/products/?tags=electronics&tags=sale&page=1&pageSize=12",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", ""],
+              "query": [
+                { "key": "tags",     "value": "electronics" },
+                { "key": "tags",     "value": "sale" },
+                { "key": "page",     "value": "1" },
+                { "key": "pageSize", "value": "12" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Products - sort by price descending",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/products/?sortBy=price&sortDesc=true&page=1&pageSize=12",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", ""],
+              "query": [
+                { "key": "sortBy",   "value": "price" },
+                { "key": "sortDesc", "value": "true" },
+                { "key": "page",     "value": "1" },
+                { "key": "pageSize", "value": "12" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Products - page 2",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/products/?page=2&pageSize=12",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", ""],
+              "query": [
+                { "key": "page",     "value": "2" },
+                { "key": "pageSize", "value": "12" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Product by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/products/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", ":id"],
+              "variable": [{ "key": "id", "value": "00000001-0000-0000-0000-000000000000" }]
+            }
+          }
+        },
+        {
+          "name": "Create Product (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{authToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"New Product\",\n  \"description\": \"Product description\",\n  \"price\": 29.99,\n  \"tagIds\": [],\n  \"isAvailable\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products/",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", ""]
+            }
+          }
+        },
+        {
+          "name": "Update Product (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{authToken}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Name\",\n  \"price\": 24.99,\n  \"tagIds\": [],\n  \"isAvailable\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", ":id"],
+              "variable": [{ "key": "id", "value": "00000001-0000-0000-0000-000000000000" }]
+            }
+          }
+        },
+        {
+          "name": "Delete Product (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{authToken}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/products/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", ":id"],
+              "variable": [{ "key": "id", "value": "00000001-0000-0000-0000-000000000000" }]
+            }
+          }
+        },
+        {
+          "name": "Get Tags (public)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/products/tags",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "tags"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tags",
+      "item": [
+        {
+          "name": "Get All Tags (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{authToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/products/tags/all",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "tags", "all"]
+            }
+          }
+        },
+        {
+          "name": "Get Tag by ID (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{authToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/products/tags/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "tags", ":id"],
+              "variable": [{ "key": "id", "value": "replace-with-tag-uuid" }]
+            }
+          }
+        },
+        {
+          "name": "Create Tag (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{authToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"new-tag\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products/tags",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "tags"]
+            }
+          }
+        },
+        {
+          "name": "Update Tag (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{authToken}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"updated-tag\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products/tags/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "tags", ":id"],
+              "variable": [{ "key": "id", "value": "replace-with-tag-uuid" }]
+            }
+          }
+        },
+        {
+          "name": "Delete Tag (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{authToken}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/products/tags/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "tags", ":id"],
+              "variable": [{ "key": "id", "value": "replace-with-tag-uuid" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cart",
+      "item": [
+        {
+          "name": "Get Cart",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{authToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/cart/cart",
+              "host": ["{{baseUrl}}"],
+              "path": ["cart", "cart"]
+            }
+          }
+        },
+        {
+          "name": "Update Cart",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{authToken}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"productId\": \"00000001-0000-0000-0000-000000000000\",\n      \"productName\": \"Widget A\",\n      \"price\": 9.99,\n      \"quantity\": 2,\n      \"stockItemId\": \"00000001-0000-0000-0002-000000000000\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cart/cart",
+              "host": ["{{baseUrl}}"],
+              "path": ["cart", "cart"]
+            }
+          }
+        },
+        {
+          "name": "Clear Cart",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{authToken}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/cart/cart",
+              "host": ["{{baseUrl}}"],
+              "path": ["cart", "cart"]
+            }
+          }
+        },
+        {
+          "name": "Checkout",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{authToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deliveryAddress\": \"123 Main St, Springfield\",\n  \"items\": [\n    {\n      \"productId\": \"00000001-0000-0000-0000-000000000000\",\n      \"productName\": \"Widget A\",\n      \"price\": 9.99,\n      \"quantity\": 2,\n      \"stockItemId\": \"00000001-0000-0000-0002-000000000000\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cart/checkout",
+              "host": ["{{baseUrl}}"],
+              "path": ["cart", "checkout"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Inventory",
+      "item": [
+        {
+          "name": "Get All Stock (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{authToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/inventory/",
+              "host": ["{{baseUrl}}"],
+              "path": ["inventory", ""]
+            }
+          }
+        },
+        {
+          "name": "Get Stock Item by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/inventory/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["inventory", ":id"],
+              "variable": [{ "key": "id", "value": "00000001-0000-0000-0002-000000000000" }]
+            }
+          }
+        },
+        {
+          "name": "Create Stock Record (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{authToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"available\": 50\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/inventory/",
+              "host": ["{{baseUrl}}"],
+              "path": ["inventory", ""]
+            }
+          }
+        },
+        {
+          "name": "Update Stock (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{authToken}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"available\": 100,\n  \"reserved\": 0\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/inventory/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["inventory", ":id"],
+              "variable": [{ "key": "id", "value": "00000001-0000-0000-0002-000000000000" }]
+            }
+          }
+        },
+        {
+          "name": "Delete Stock Record (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{authToken}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/inventory/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["inventory", ":id"],
+              "variable": [{ "key": "id", "value": "00000001-0000-0000-0002-000000000000" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Get My Orders",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{authToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/orders/my-orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "my-orders"]
+            }
+          }
+        },
+        {
+          "name": "Get Order by ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{authToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/orders/my-orders/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "my-orders", ":id"],
+              "variable": [{ "key": "id", "value": "replace-with-order-uuid" }]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

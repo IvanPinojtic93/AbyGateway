@@ -1,0 +1,29 @@
+services:
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${GATEWAY_PORT}:8080"
+    restart: unless-stopped
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - Cors__AllowedOrigins=${CORS_ORIGINS}
+      - ReverseProxy__Clusters__cluster-identity__Destinations__destination1__Address=${IDENTITY_URL}
+      - ReverseProxy__Clusters__cluster-products__Destinations__destination1__Address=${PRODUCTS_URL}
+      - ReverseProxy__Clusters__cluster-cart__Destinations__destination1__Address=${CART_URL}
+      - ReverseProxy__Clusters__cluster-inventory__Destinations__destination1__Address=${INVENTORY_URL}
+      - ReverseProxy__Clusters__cluster-orders__Destinations__destination1__Address=${ORDERS_URL}
+    networks:
+      - webshop
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+networks:
+  webshop:
+    external: true
+
